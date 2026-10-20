@@ -1,0 +1,127 @@
+// ============================================================================
+// FILE: Credit_Risk_DAX_Measures.dax
+// PROJECT: End-to-End Credit Risk Analytics
+// PURPOSE: Complete DAX Measure Library for Power BI Executive Dashboard
+// ============================================================================
+
+// --- 1. CORE VOLUME & PORTFOLIO METRICS ---
+
+Total Customers = 
+COUNTROWS('credit_risk_scored_portfolio')
+
+Total Default Count = 
+CALCULATE(
+    COUNTROWS('credit_risk_scored_portfolio'),
+    'credit_risk_scored_portfolio'[default_payment_next_month] = 1
+)
+
+Total Non-Default Count = 
+CALCULATE(
+    COUNTROWS('credit_risk_scored_portfolio'),
+    'credit_risk_scored_portfolio'[default_payment_next_month] = 0
+)
+
+Portfolio Default Rate = 
+DIVIDE(
+    [Total Default Count],
+    [Total Customers],
+    0
+)
+
+Total Credit Exposure = 
+SUM('credit_risk_scored_portfolio'[LIMIT_BAL])
+
+Average Credit Limit = 
+AVERAGE('credit_risk_scored_portfolio'[LIMIT_BAL])
+
+Total Current Outstanding Balance = 
+SUM('credit_risk_scored_portfolio'[BILL_AMT1])
+
+Average Current Balance = 
+AVERAGE('credit_risk_scored_portfolio'[BILL_AMT1])
+
+
+// --- 2. CREDIT RISK SCORING & MACHINE LEARNING METRICS ---
+
+Average Predicted Default Probability = 
+AVERAGE('credit_risk_scored_portfolio'[predicted_default_prob])
+
+Average Credit Risk Score = 
+AVERAGE('credit_risk_scored_portfolio'[credit_risk_score])
+
+High Risk Customer Count = 
+CALCULATE(
+    COUNTROWS('credit_risk_scored_portfolio'),
+    'credit_risk_scored_portfolio'[predicted_default_prob] >= 0.50
+)
+
+High Risk Portfolio Percentage = 
+DIVIDE(
+    [High Risk Customer Count],
+    [Total Customers],
+    0
+)
+
+Auto Approve Count = 
+CALCULATE(
+    COUNTROWS('credit_risk_scored_portfolio'),
+    'credit_risk_scored_portfolio'[underwriting_action] = "Auto-Approve / Limit Increase"
+)
+
+Decline / Critical Review Count = 
+CALCULATE(
+    COUNTROWS('credit_risk_scored_portfolio'),
+    'credit_risk_scored_portfolio'[underwriting_action] IN {"Restricted Credit Line / Collateral", "Decline / Early Collections Action"}
+)
+
+
+// --- 3. DELINQUENCY & UTILIZATION MEASURES ---
+
+Severe Delinquents (2+ Months Past Due in Sep) = 
+CALCULATE(
+    COUNTROWS('credit_risk_scored_portfolio'),
+    'credit_risk_scored_portfolio'[PAY_0] >= 2
+)
+
+Severe Delinquency Rate = 
+DIVIDE(
+    [Severe Delinquents (2+ Months Past Due in Sep)],
+    [Total Customers],
+    0
+)
+
+Average Credit Utilization = 
+DIVIDE(
+    AVERAGE('credit_risk_scored_portfolio'[BILL_AMT1]),
+    AVERAGE('credit_risk_scored_portfolio'[LIMIT_BAL]),
+    0
+)
+
+Total Repayment Amount (Sep) = 
+SUM('credit_risk_scored_portfolio'[PAY_AMT1])
+
+Repayment to Bill Ratio = 
+DIVIDE(
+    SUM('credit_risk_scored_portfolio'[PAY_AMT1]),
+    SUM('credit_risk_scored_portfolio'[BILL_AMT2]),
+    0
+)
+
+
+// --- 4. DYNAMIC FORMATTING & CONDITIONAL ALERT MEASURES ---
+
+Default Rate Status Color = 
+SWITCH(
+    TRUE(),
+    [Portfolio Default Rate] > 0.25, "#d32f2f", // Critical Red
+    [Portfolio Default Rate] > 0.18, "#f57c00", // Warning Orange
+    "#388e3c"                                   // Healthy Green
+)
+
+Credit Score Tier Health = 
+SWITCH(
+    TRUE(),
+    [Average Credit Risk Score] >= 720, "Excellent / Prime",
+    [Average Credit Risk Score] >= 650, "Moderate / Near Prime",
+    "High Risk / Subprime Alert"
+)

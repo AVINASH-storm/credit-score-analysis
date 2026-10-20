@@ -1,0 +1,16 @@
+{
+    "dataset_total_volume": 30000,
+    "test_volume": 6000,
+    "baseline_default_rate": 0.2212,
+    "logistic_regression": {
+        "roc_auc": 0.7481,
+        "pr_auc": 0.4979,
+        "ks_statistic_pct": 39.14
+    },
+    "lightgbm": {
+        "roc_auc": 0.7808,
+        "pr_auc": 0.5584,
+        "ks_statistic_pct": 42.6,
+        "optimal_f1_threshold": 0.5631
+    }
+}
