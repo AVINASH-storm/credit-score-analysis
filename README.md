@@ -25,14 +25,6 @@ An enterprise-grade, portfolio-ready credit risk analytics project that simulate
   * Re-calibrating decision threshold to `0.5631` maximizes the F1-score and limits expensive False Negatives.
 
 ---
-
-## 🏛️ Domain Clarification: Credit Card Delinquency vs. Installment Loan Default
-
-> **Important Interview Distinction:**
-> * **Installment Loans (Personal, Auto, Mortgage):** Fixed monthly payment schedules with fixed amortization terms. A "default" typically indicates severe delinquency (90–120+ days past due) resulting in loan charge-off.
-> * **Revolving Credit (Credit Cards):** Unsecured revolving debt with variable balances and minimum required payments. This project predicts **next-month 30+ day delinquency** (failure to pay the minimum balance due in October 2005).
-> * **Limitations:** The dataset does not contain debt-to-income (DTI) ratio, employment duration, or credit bureau FICO scores. When presenting, describe it specifically as a **short-term behavioral delinquency scoring model**.
-
 ---
 
 ## 📂 Project Repository Structure
